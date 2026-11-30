@@ -69,15 +69,6 @@ coder, il faut fouiller tout l'arbre : la fonction récursive construit le chemi
 en ajoutant un signe devant le résultat de l'appel sur le fils, et renvoie
 `None` pour dire « la lettre n'est pas dans ce sous-arbre ».
 
-## Qui a écrit quoi
-
-Le squelette vient du TP. Les fonctions des exercices (`Noeud`, `inserer`,
-`construire_arbre`, `decoder`, `coder`, les messages et le bruiteur) sont de moi.
-L'interface graphique (classe `AppliMorse` et ce qui la précède) et le son doux
-(`son_doux`) ont été écrits par une IA (Claude), en appelant mes fonctions. Le
-logo (un point et un tiret, avec C et M écrits en Morse dedans) est dessiné par
-moi et mis en SVG par l'IA ; `icone.png` en est la version pour la fenêtre.
-
 ## Lancer
 
 ```bash
