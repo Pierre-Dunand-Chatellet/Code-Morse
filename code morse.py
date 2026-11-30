@@ -1,9 +1,3 @@
-"""Squelette du TP « Arbre binaire et code Morse » (Terminale NSI).
-
-Convention : depuis un nœud, un TRAIT (-) mène au fils GAUCHE,
-un POINT (.) mène au fils DROIT. La racine ne porte aucune lettre.
-"""
-
 import functools
 import io
 import math
@@ -13,7 +7,7 @@ import threading
 import time
 import tkinter as tk
 import wave
-import winsound                  # module Windows, inclus dans Python
+import winsound
 
 CODE = {
     'A': '.-',    'B': '-...',  'C': '-.-.',  'D': '-..',
@@ -26,17 +20,12 @@ CODE = {
 }
 
 
-# --- Exercice 2 : la classe Noeud ------------------------------------------
-
 class Noeud:
-
     def __init__(self):
         self.lettre = None
         self.gauche = None
         self.droite = None
 
-
-# --- Exercice 3 : insertion ------------------------------------------------
 
 def inserer(racine, code, lettre):
     noeud = racine
@@ -54,16 +43,12 @@ def inserer(racine, code, lettre):
     noeud.lettre = lettre
 
 
-# --- Exercice 4 : construction de l'arbre ----------------------------------
-
 def construire_arbre():
     racine = Noeud()
     for lettre, code in CODE.items():
         inserer(racine, code, lettre)
     return racine
 
-
-# --- Exercice 5 : décoder un code Morse ------------------------------------
 
 def decoder(racine, code):
     noeud = racine
@@ -79,8 +64,6 @@ def decoder(racine, code):
     return noeud.lettre
 
 
-# --- Exercice 6 : coder une lettre -----------------------------------------
-
 def coder(racine, lettre):
     if racine is None:
         return None
@@ -94,8 +77,6 @@ def coder(racine, lettre):
         return '.' + sous_droite
     return None
 
-
-# --- Exercice 7 : messages -------------------------------------------------
 
 def encoder_message(arbre, texte):
     morse = []
@@ -117,16 +98,13 @@ def decoder_message(arbre, morse):
     return ' '.join(texte)
 
 
-# --- Exercice 8 : le bruiteur (poste Windows) ------------------------------
-
-FREQUENCE = 600                  # hertz
-UNITE = 100                      # millisecondes par unité de temps
-VOLUME = 0.35                    # de 0 à 1
+FREQUENCE = 600
+UNITE = 100
+VOLUME = 0.35
 
 
 @functools.lru_cache(maxsize=None)
 def onde(frequence, duree):
-    """Son WAV d'une sinusoïde, avec 8 ms de fondu au début et à la fin pour éviter le claquement."""
     taux = 44100
     n = int(taux * duree / 1000)
     fondu = int(taux * 0.008)
@@ -145,12 +123,10 @@ def onde(frequence, duree):
 
 
 def son_doux(frequence, duree):
-    """Remplace winsound.Beep, trop fort et trop sec : joue la note jusqu'au bout."""
     winsound.PlaySound(onde(frequence, duree), winsound.SND_MEMORY)
 
 
 def jouer_signe(signe):
-    """Émet un point (1 u) ou un trait (3 u), puis 1 u de silence."""
     if signe == '.':
         duree = 1 * UNITE
     elif signe == '-':
@@ -162,13 +138,11 @@ def jouer_signe(signe):
 
 
 def jouer_lettre(code):
-    """Émet le code d'une lettre, signe après signe."""
     for signe in code:
         jouer_signe(signe)
 
 
 def jouer_message(arbre, texte):
-    """Émet tout le message : 3 u entre lettres, 7 u entre mots."""
     for i, mot in enumerate(texte.upper().split()):
         if i > 0:
             time.sleep(7 * UNITE / 1000)
@@ -180,21 +154,18 @@ def jouer_message(arbre, texte):
                 jouer_lettre(code)
 
 
-# --- Interface graphique ----------------------------------------------------
-
 FOND, NOIR, BLANC, DOUX = "#eceff3", "#111111", "#ffffff", "#444a55"
 BLEU, ROUGE, JAUNE, ROUGE_TEXTE = "#1f6feb", "#c62a21", "#f5c400", "#b3261e"
 TITRE = ("Bahnschrift", 26, "bold")
 CORPS = ("Bahnschrift", 12)
 GRAS = ("Bahnschrift", 12, "bold")
-SIGNES = ("Cascadia Mono", 15)    # chasse fixe : chaque point et chaque trait reste distinct
+SIGNES = ("Cascadia Mono", 15)
 
 
 def mettre_icone(fenetre):
-    """Icône de la fenêtre : icone.png à côté du programme, ignorée si elle manque."""
     chemin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icone.png")
     if os.path.exists(chemin):
-        fenetre.icone = tk.PhotoImage(file=chemin)      # garder une référence, sinon l'image disparaît
+        fenetre.icone = tk.PhotoImage(file=chemin)
         fenetre.iconphoto(True, fenetre.icone)
 
 
@@ -205,8 +176,6 @@ def rectangle_arrondi(canvas, x1, y1, x2, y2, r, **options):
 
 
 class Bouton(tk.Canvas):
-    """Bouton dessiné : ombre pleine, s'enfonce au clic, marche au clavier."""
-
     def __init__(self, parent, texte, commande, plein=False, largeur=130):
         super().__init__(parent, width=largeur + 6, height=50, bg=parent["bg"],
                          highlightthickness=0, takefocus=1, cursor="hand2")
@@ -265,11 +234,10 @@ def champ(parent, police, **options):
 
 
 class AppliMorse:
-
     def __init__(self, arbre):
         self.arbre = arbre
-        self.lettres = set()          # lettres du dernier message, en jaune
-        self.en_cours = None          # code joué par le fil du son, en rouge
+        self.lettres = set()
+        self.en_cours = None
         self.dessine = None
         self.joue = False
         f = self.fenetre = tk.Tk()
@@ -317,7 +285,6 @@ class AppliMorse:
             self.dessiner_arbre()
 
     def lire_message(self):
-        """(est_du_morse, mots) avec mots = liste de listes de codes ; None si invalide."""
         texte = self.message.get().upper()
         est_morse = texte.strip() != "" and set(texte) <= set(".-/ ")
         if est_morse:
@@ -367,7 +334,6 @@ class AppliMorse:
         threading.Thread(target=self.jouer, args=(lu[1],), daemon=True).start()
 
     def jouer(self, mots):
-        """Même rythme que jouer_message ; tourne à part pour ne pas figer la fenêtre."""
         for i, mot in enumerate(mots):
             if i > 0:
                 time.sleep(7 * UNITE / 1000)
@@ -416,44 +382,5 @@ class AppliMorse:
             c.create_text(x, y, text=noeud.lettre, font=GRAS, fill=BLANC if sur else NOIR)
 
 
-# --- Tests -----------------------------------------------------------------
-
 if __name__ == '__main__':
-    arbre = Noeud()
-    inserer(arbre, ".", "E")
-    print(arbre.droite)
-    print("-------------------")
-
-    # exercices 4 et 5
-    arbre = construire_arbre()
-    print(decoder(arbre, ".-"))
-    print(decoder(arbre, "--.-"))
-    print(decoder(arbre, "...-"))
-    print(decoder(arbre, ""))
-    print("-------------------")
-
-    # exercice 6
-    print(coder(arbre, "A"))
-    print(coder(arbre, "Q"))
-    print(coder(arbre, "O"))
-    print(coder(arbre, "É"))
-    print("-------------------")
-
-    # exercice 7
-    m = encoder_message(arbre, "SOS")
-    print(decoder_message(arbre, m))
-    for t in ["Hello World", "vive les arbres", "nsi terminale"]:
-        print(decoder_message(arbre, encoder_message(arbre, t)))
-    print("-------------------")
-
-    #exercice 8 (Windows) : décommentez
-    #jouer_message(arbre, "SOS")
-
-    # bruiteur interactif : décommentez
-    # while True:
-    #     texte = input("Message à émettre (entrée vide pour quitter) : ")
-    #     if texte == "":
-    #         break
-    #     jouer_message(arbre, texte)
-
-    AppliMorse(arbre).fenetre.mainloop()
+    AppliMorse(construire_arbre()).fenetre.mainloop()
