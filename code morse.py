@@ -4,9 +4,15 @@ Convention : depuis un nœud, un TRAIT (-) mène au fils GAUCHE,
 un POINT (.) mène au fils DROIT. La racine ne porte aucune lettre.
 """
 
+import functools
+import io
+import math
+import os
+import struct
 import threading
 import time
 import tkinter as tk
+import wave
 import winsound                  # module Windows, inclus dans Python
 
 CODE = {
@@ -113,8 +119,34 @@ def decoder_message(arbre, morse):
 
 # --- Exercice 8 : le bruiteur (poste Windows) ------------------------------
 
-FREQUENCE = 800                  # hertz
+FREQUENCE = 600                  # hertz
 UNITE = 100                      # millisecondes par unité de temps
+VOLUME = 0.35                    # de 0 à 1
+
+
+@functools.lru_cache(maxsize=None)
+def onde(frequence, duree):
+    """Son WAV d'une sinusoïde, avec 8 ms de fondu au début et à la fin pour éviter le claquement."""
+    taux = 44100
+    n = int(taux * duree / 1000)
+    fondu = int(taux * 0.008)
+    echantillons = bytearray()
+    for i in range(n):
+        enveloppe = min(1, i / fondu, (n - i) / fondu)
+        valeur = math.sin(2 * math.pi * frequence * i / taux)
+        echantillons += struct.pack("<h", int(32767 * VOLUME * enveloppe * valeur))
+    tampon = io.BytesIO()
+    with wave.open(tampon, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(taux)
+        w.writeframes(bytes(echantillons))
+    return tampon.getvalue()
+
+
+def son_doux(frequence, duree):
+    """Remplace winsound.Beep, trop fort et trop sec : joue la note jusqu'au bout."""
+    winsound.PlaySound(onde(frequence, duree), winsound.SND_MEMORY)
 
 
 def jouer_signe(signe):
@@ -125,7 +157,7 @@ def jouer_signe(signe):
         duree = 3 * UNITE
     else:
         raise ValueError("signe inattendu : " + signe)
-    winsound.Beep(FREQUENCE, duree)
+    son_doux(FREQUENCE, duree)
     time.sleep(UNITE / 1000)
 
 
@@ -156,6 +188,14 @@ TITRE = ("Bahnschrift", 26, "bold")
 CORPS = ("Bahnschrift", 12)
 GRAS = ("Bahnschrift", 12, "bold")
 SIGNES = ("Cascadia Mono", 15)    # chasse fixe : chaque point et chaque trait reste distinct
+
+
+def mettre_icone(fenetre):
+    """Icône de la fenêtre : icone.png à côté du programme, ignorée si elle manque."""
+    chemin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icone.png")
+    if os.path.exists(chemin):
+        fenetre.icone = tk.PhotoImage(file=chemin)      # garder une référence, sinon l'image disparaît
+        fenetre.iconphoto(True, fenetre.icone)
 
 
 def rectangle_arrondi(canvas, x1, y1, x2, y2, r, **options):
@@ -234,6 +274,7 @@ class AppliMorse:
         self.joue = False
         f = self.fenetre = tk.Tk()
         f.title("Code Morse")
+        mettre_icone(f)
         f.configure(bg=FOND, padx=28, pady=20)
         f.resizable(False, False)
 

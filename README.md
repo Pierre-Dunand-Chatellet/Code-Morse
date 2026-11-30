@@ -1,3 +1,5 @@
+<img src="logo.svg" width="96" alt="Logo : un point et un tiret">
+
 # Code Morse
 
 ![Aperçu du projet](apercu.png)
@@ -39,6 +41,8 @@ gauche : `---`.
   une espace entre les lettres, un `/` entre les mots.
 - Le bruiteur (`jouer_message`) respecte les durées du Morse : un point dure 1
   unité, un trait 3, il y a 3 unités entre deux lettres et 7 entre deux mots.
+  Le son n'est plus le bip sec de `winsound.Beep` : `son_doux` joue une onde
+  sinusoïdale de 600 Hz, moins forte, avec un court fondu au début et à la fin.
 
 ## Mode d'emploi
 
@@ -52,6 +56,12 @@ gauche : `---`.
 - Les erreurs s'affichent en rouge sous le résultat : accents et chiffres (ils
   n'ont pas de code ici), code Morse inconnu (`......`), message vide.
 
+## Captures
+
+| Coder « Hello World » | Une erreur | Au lancement |
+| --- | --- | --- |
+| ![Coder](captures/coder.png) | ![Erreur](captures/erreur.png) | ![Au lancement](captures/depart.png) |
+
 ## Ce que j'ai appris
 
 Le plus dur a été `coder`. Pour décoder, le code dit exactement où aller. Pour
@@ -63,8 +73,10 @@ en ajoutant un signe devant le résultat de l'appel sur le fils, et renvoie
 
 Le squelette vient du TP. Les fonctions des exercices (`Noeud`, `inserer`,
 `construire_arbre`, `decoder`, `coder`, les messages et le bruiteur) sont de moi.
-L'interface graphique (classe `AppliMorse` et ce qui la précède) a été écrite par
-une IA (Claude), en appelant mes fonctions.
+L'interface graphique (classe `AppliMorse` et ce qui la précède) et le son doux
+(`son_doux`) ont été écrits par une IA (Claude), en appelant mes fonctions. Le
+logo (un point et un tiret, avec C et M écrits en Morse dedans) est dessiné par
+moi et mis en SVG par l'IA ; `icone.png` en est la version pour la fenêtre.
 
 ## Lancer
 
@@ -72,7 +84,8 @@ une IA (Claude), en appelant mes fonctions.
 python "code morse.py"
 ```
 
-Tkinter est fourni avec Python. Windows seulement : le son passe par `winsound`
+Tkinter est fourni avec Python. Garder `icone.png` à côté du programme pour
+l'icône de la fenêtre. Windows seulement : le son passe par `winsound`
 et l'interface utilise la police Bahnschrift.
 
 ---
